@@ -12,17 +12,21 @@ export function useSignIn() {
   const { t: tr } = useTranslation();
   const router = useRouter();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
-  const { signInPassword, signInOtp } = useAuthStore();
+  const { signInPassword, continueWithOtp } = useAuthStore();
 
-  // WhatsApp code is the primary way in: it is the only method every account has
-  // (a password is optional), and it needs no remembered secret. The password tab
-  // stays one tap away for anyone who prefers it.
+  // ONE DOOR. The WhatsApp code both signs in and signs up: the backend creates
+  // the account if the phone is new and signs it in if it is not, so the customer
+  // never has to know which they needed. Making them choose is what produced the
+  // dead ends in the access logs. Password stays one tap away for anyone who set
+  // one.
   const [method, setMethod] = useState<Method>('otp');
   const [phone, setPhone] = useState(''); // E.164 from CountryPhoneField
   const [password, setPassword] = useState('');
   const [otpStep, setOtpStep] = useState<OtpStep>('phone');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // True when the code created the account rather than signing in to one.
+  const [createdAccount, setCreatedAccount] = useState(false);
   const otp = useOtpChallenge();
 
   const done = () => {
@@ -79,7 +83,8 @@ export function useSignIn() {
       }
       try {
         const verificationToken = await otp.verify(phone);
-        await signInOtp({ phone, verificationToken });
+        const { isNewAccount } = await continueWithOtp({ phone, verificationToken });
+        setCreatedAccount(isNewAccount);
       } catch (e) {
         // Wrong code → boxes cleared for another try. Connection problem → digits
         // kept and a "Try again" button offered.
@@ -107,6 +112,7 @@ export function useSignIn() {
     code: otp.code,
     busy,
     error,
+    createdAccount,
     // OTP affordances
     maybeSent: otp.maybeSent,
     resendIn: otp.resendIn,
@@ -133,6 +139,5 @@ export function useSignIn() {
     },
     // navigation
     goForgot: () => router.push('/auth/forgot'),
-    goSignUp: () => router.replace(returnTo ? `/auth/sign-up?returnTo=${returnTo}` : '/auth/sign-up'),
   };
 }

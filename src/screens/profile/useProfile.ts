@@ -141,7 +141,6 @@ export function useProfile() {
     goAdmin: () => router.push('/admin'),
     goOrders: () => router.push('/orders'),
     goSignIn: () => router.push('/auth/sign-in'),
-    goSignUp: () => router.push('/auth/sign-up'),
     openSupport: () => Linking.openURL(SUPPORT_WHATSAPP_URL),
     openPrivacy: () => Linking.openURL(PRIVACY_URL),
   };

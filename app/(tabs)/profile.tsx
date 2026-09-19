@@ -118,9 +118,9 @@ export default function Profile() {
               <Text style={{ fontFamily: t.font.display, fontWeight: '700', fontSize: 22, color: t.onPrimary, letterSpacing: -0.4 }}>{tr('profile.welcomeTitle')}</Text>
               <Text style={{ fontSize: 13, color: t.onPrimary, opacity: 0.88, marginTop: 2 }}>{tr('profile.welcomeSub')}</Text>
             </View>
-            <View style={{ flexDirection: 'row', gap: 10, maxWidth: 420 }}>
-              <PrimaryButton label={tr('common.signIn')} onPress={vm.goSignIn} style={{ flex: 1 }} />
-              <PrimaryButton label={tr('common.signUp')} variant="ghostOnPrimary" onPress={vm.goSignUp} style={{ flex: 1 }} />
+            {/* One door — the same code signs in and signs up. */}
+            <View style={{ maxWidth: 420, width: '100%' }}>
+              <PrimaryButton label={tr('auth.continueCta')} onPress={vm.goSignIn} />
             </View>
           </View>
         )}

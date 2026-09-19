@@ -4,7 +4,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { LogIn, MessageCircle } from 'lucide-react-native';
 import { useTheme } from '@/theme/ThemeContext';
-import { AuthShell, AuthSegmented, PasswordField } from '@/components/AuthShell';
+import { AuthShell, PasswordField } from '@/components/AuthShell';
 import { CountryPhoneField } from '@/components/CountryPhoneField';
 import { OtpCodeStep } from '@/components/OtpCodeStep';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -26,18 +26,7 @@ export default function SignIn() {
   const vm = useSignIn();
 
   return (
-    <AuthShell title={tr('auth.signInTitle')} subtitle={tr('auth.signInSubtitle')}>
-      {/* WhatsApp code first: it is the default and the only method every account
-          has. Password stays one tap away. */}
-      <AuthSegmented
-        options={[
-          { id: 'otp', label: tr('auth.tabOtp') },
-          { id: 'password', label: tr('auth.tabPassword') },
-        ]}
-        value={vm.method}
-        onChange={vm.onChangeMethod}
-      />
-
+    <AuthShell title={tr('auth.continueTitle')} subtitle={tr('auth.continueSubtitle')}>
       {vm.method === 'otp' ? (
         vm.otpStep === 'phone' ? (
           <>
@@ -45,10 +34,12 @@ export default function SignIn() {
               <PhoneLabel />
               <CountryPhoneField onChange={vm.setPhone} value={vm.phone} />
             </View>
-            <Text style={{ fontSize: 12, color: t.fgMuted }}>{tr('auth.otpSignInHint')}</Text>
+            {/* Says out loud that this one button covers both cases, so nobody
+                goes hunting for a separate "create account". */}
+            <Text style={{ fontSize: 12, color: t.fgMuted }}>{tr('auth.oneDoorHint')}</Text>
             {vm.error && <Text style={{ fontSize: 12, color: t.danger }}>{vm.error}</Text>}
             <PrimaryButton
-              label={vm.busy ? tr('auth.sending') : tr('auth.sendCode')}
+              label={vm.busy ? tr('auth.sending') : tr('auth.continueCta')}
               icon={<MessageCircle size={16} color={t.onPrimary} strokeWidth={2.2} />}
               onPress={vm.onSendCode}
               loading={vm.busy}
@@ -104,12 +95,20 @@ export default function SignIn() {
         </Pressable>
       )}
 
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4, marginTop: 4 }}>
-        <Text style={{ fontSize: 13, color: t.fgMuted }}>{tr('auth.newToTulip')}</Text>
-        <Pressable onPress={vm.goSignUp} hitSlop={8} accessibilityRole="button">
-          <Text style={{ fontSize: 13, color: t.primary, fontWeight: '700' }}>{tr('auth.createAccount')}</Text>
+      {/* Password is no longer a peer of the code — it is a quiet fallback for
+          accounts that already set one. Hidden mid-code-entry. */}
+      {!(vm.method === 'otp' && vm.otpStep === 'code') && (
+        <Pressable
+          onPress={() => vm.onChangeMethod(vm.method === 'otp' ? 'password' : 'otp')}
+          hitSlop={8}
+          accessibilityRole="button"
+          style={{ alignSelf: 'center', marginTop: 4 }}
+        >
+          <Text style={{ fontSize: 13, color: t.fgMuted, fontWeight: '600' }}>
+            {vm.method === 'otp' ? tr('auth.usePasswordInstead') : tr('auth.useCodeInstead')}
+          </Text>
         </Pressable>
-      </View>
+      )}
     </AuthShell>
   );
 }

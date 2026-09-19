@@ -75,9 +75,8 @@ export default function Checkout() {
             title={tr('checkout.signInToContinue')}
             subtitle={tr('checkout.signInSub')}
             action={
-              <View style={{ flexDirection: 'row', gap: 10, maxWidth: 340, width: '100%' }}>
-                <PrimaryButton label={tr('common.signIn')} onPress={vm.goSignIn} style={{ flex: 1.4 }} />
-                <PrimaryButton label={tr('common.signUp')} variant="ghost" onPress={vm.goSignUp} style={{ flex: 1 }} />
+              <View style={{ maxWidth: 340, width: '100%' }}>
+                <PrimaryButton label={tr('auth.continueCta')} onPress={vm.goSignIn} />
               </View>
             }
           />

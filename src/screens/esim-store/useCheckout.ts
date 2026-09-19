@@ -229,6 +229,5 @@ export function useCheckout() {
     onPay,
     browseEsims: () => router.replace('/esim-store'),
     goSignIn: () => router.push('/auth/sign-in?returnTo=checkout'),
-    goSignUp: () => router.push('/auth/sign-up?returnTo=checkout'),
   };
 }

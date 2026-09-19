@@ -63,6 +63,12 @@ export default {
     pending: 'قيد الانتظار',
   },
   auth: {
+    continueTitle: 'تسجيل الدخول أو إنشاء حساب',
+    continueSubtitle: 'أدخل رقم هاتفك — ونحن نتكفّل بالباقي.',
+    continueCta: 'المتابعة عبر واتساب',
+    oneDoorHint: 'سنرسل لك رمزاً عبر واتساب. وإن لم يكن لديك حساب بعد، سنُنشئ لك واحداً.',
+    usePasswordInstead: 'استخدم كلمة المرور بدلاً من ذلك',
+    useCodeInstead: 'استخدم رمز واتساب بدلاً من ذلك',
     signInTitle: 'مرحباً بعودتك',
     signInSubtitle: 'سجّل الدخول لمتابعة رحلتك',
     signUpTitle: 'إنشاء حساب',

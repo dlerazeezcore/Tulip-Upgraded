@@ -61,6 +61,12 @@ export default {
     pending: 'Pending',
   },
   auth: {
+    continueTitle: 'Sign in or sign up',
+    continueSubtitle: 'Enter your phone number — we do the rest.',
+    continueCta: 'Continue with WhatsApp',
+    oneDoorHint: "We'll send you a code on WhatsApp. If you don't have an account yet, we'll create one for you.",
+    usePasswordInstead: 'Use a password instead',
+    useCodeInstead: 'Use a WhatsApp code instead',
     signInTitle: 'Welcome back',
     signInSubtitle: 'Sign in to continue your journey',
     signUpTitle: 'Create account',

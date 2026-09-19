@@ -112,6 +112,7 @@ type AuthState = {
   setSession: (session: AuthSession) => AuthUser;
   signInPassword: (input: { phone: string; password: string }) => Promise<AuthUser>;
   signInOtp: (input: { phone: string; verificationToken: string }) => Promise<AuthUser>;
+  continueWithOtp: (input: { phone: string; verificationToken: string }) => Promise<{ user: AuthUser; isNewAccount: boolean }>;
   resetPassword: (input: { phone: string; verificationToken: string; newPassword: string }) => Promise<AuthUser>;
   signUp: (input: authApi.SignupInput) => Promise<AuthUser>;
   updateProfile: (patch: { name?: string; email?: string | null; notificationsEnabled?: boolean }) => Promise<AuthUser>;
@@ -207,6 +208,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   signInPassword: async (input) => get().setSession(await authApi.loginWithPassword(input)),
   signInOtp: async (input) => get().setSession(await authApi.loginWithOtp(input)),
+  // One door: signs in if the account exists, creates it if not. Returns whether
+  // the account was just created so the screen can pick its greeting.
+  continueWithOtp: async (input) => {
+    const session = await authApi.continueWithOtp(input);
+    const user = get().setSession(session);
+    return { user, isNewAccount: !!session.isNewAccount };
+  },
   resetPassword: async (input) => get().setSession(await authApi.resetPassword(input)),
   signUp: async (input) => get().setSession(await authApi.signup(input)),
 

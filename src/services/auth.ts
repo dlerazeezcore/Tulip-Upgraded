@@ -85,6 +85,26 @@ export function loginWithOtp(input: { phone: string; verificationToken: string }
   });
 }
 
+/**
+ * One door for sign-in AND sign-up. A verified WhatsApp OTP signs the account in
+ * if it exists and creates it if it does not, so the customer never has to know
+ * which of the two they needed.
+ *
+ * `isNewAccount` distinguishes the two outcomes for the greeting only — the
+ * session is identical either way. An existing account that is blocked or
+ * deleted is refused (403), never recreated.
+ */
+export function continueWithOtp(input: {
+  phone: string;
+  verificationToken: string;
+}): Promise<AuthSession & { isNewAccount?: boolean }> {
+  return apiFetch<AuthSession & { isNewAccount?: boolean }>('/api/v1/auth/user/continue', {
+    method: 'POST',
+    auth: false,
+    body: input,
+  });
+}
+
 /** Set a new password using a verificationToken (forgot-password); auto-logs in. */
 export function resetPassword(input: {
   phone: string;
