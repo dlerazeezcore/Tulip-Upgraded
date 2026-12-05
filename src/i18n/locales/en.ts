@@ -247,6 +247,7 @@ export default {
     couldNotSave: 'Could not save changes',
     couldNotDelete: 'Could not delete account',
     privacyPolicy: 'Privacy Policy',
+    termsOfUse: 'Terms of Use',
     broughtToYouBy: 'Brought to you by',
   },
   esimStore: {
@@ -299,6 +300,8 @@ export default {
     fibHint: "You'll confirm payment in the FIB app, then your eSIM is issued.",
     loyaltyHint: 'Your eSIM is issued instantly after checkout.',
     chargedInIqd: 'charged in IQD',
+    nonRefundable: 'eSIM purchases are final and non-refundable.',
+    termsLink: 'Terms of Use',
     noPackage: "This plan can't be purchased right now. Please pick a country plan.",
     unsupportedTitle: "This device doesn't support eSIM",
     unsupportedBody:

@@ -248,6 +248,7 @@ export default {
     couldNotSave: 'تعذّر حفظ التغييرات',
     couldNotDelete: 'تعذّر حذف الحساب',
     privacyPolicy: 'سياسة الخصوصية',
+    termsOfUse: 'شروط الاستخدام',
     broughtToYouBy: 'مقدَّم لك من',
   },
   esimStore: {
@@ -300,6 +301,8 @@ export default {
     fibHint: 'ستؤكد الدفع في تطبيق FIB، ثم تُصدَر شريحتك.',
     loyaltyHint: 'تُصدَر شريحتك فوراً بعد الدفع.',
     chargedInIqd: 'يُحصَّل بالدينار العراقي',
+    nonRefundable: 'مشتريات شرائح eSIM نهائية وغير قابلة للاسترداد.',
+    termsLink: 'شروط الاستخدام',
     noPackage: 'لا يمكن شراء هذه الباقة الآن. يرجى اختيار باقة دولة.',
     unsupportedTitle: 'هذا الجهاز لا يدعم الشريحة الإلكترونية',
     unsupportedBody:

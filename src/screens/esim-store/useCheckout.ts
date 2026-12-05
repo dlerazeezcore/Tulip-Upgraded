@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Linking } from 'react-native';
+import { TERMS_URL } from '@/lib/config';
 import { confirmAction } from '@/lib/dialog';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -229,5 +231,6 @@ export function useCheckout() {
     onPay,
     browseEsims: () => router.replace('/esim-store'),
     goSignIn: () => router.push('/auth/sign-in?returnTo=checkout'),
+    openTerms: () => Linking.openURL(TERMS_URL),
   };
 }

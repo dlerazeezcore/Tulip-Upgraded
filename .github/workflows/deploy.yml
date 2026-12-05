@@ -48,10 +48,12 @@ jobs:
           #   https://tulipbookings.com/account-deletion.html
           #   https://tulipbookings.com/support.html      (App Store Support URL)
           #   https://tulipbookings.com/welcome.html       (App Store Marketing URL)
+          #   https://tulipbookings.com/terms.html         (Terms of Use, linked from the app)
           cp public/privacy-policy.html dist/privacy-policy.html
           cp public/account-deletion.html dist/account-deletion.html
           cp public/support.html dist/support.html
           cp public/welcome.html dist/welcome.html
+          cp public/terms.html dist/terms.html
           # SPA deep-link fallback: serve the app for any unknown path.
           # (Runs AFTER the copies above so it can't shadow the real files.)
           cp dist/index.html dist/404.html
