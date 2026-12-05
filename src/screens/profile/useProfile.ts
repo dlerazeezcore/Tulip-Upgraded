@@ -8,7 +8,7 @@ import { useCurrencyStore } from '@/state/currencyStore';
 import { useAuthStore } from '@/state/authStore';
 import { useLocaleStore } from '@/state/localeStore';
 import { useTravelersStore } from '@/state/travelersStore';
-import { PRIVACY_URL, SUPPORT_WHATSAPP_URL } from '@/lib/config';
+import { PRIVACY_URL, SUPPORT_WHATSAPP_URL, TERMS_URL } from '@/lib/config';
 
 export function useProfile() {
   const router = useRouter();
@@ -143,5 +143,6 @@ export function useProfile() {
     goSignIn: () => router.push('/auth/sign-in'),
     openSupport: () => Linking.openURL(SUPPORT_WHATSAPP_URL),
     openPrivacy: () => Linking.openURL(PRIVACY_URL),
+    openTerms: () => Linking.openURL(TERMS_URL),
   };
 }

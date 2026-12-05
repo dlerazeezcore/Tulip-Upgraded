@@ -242,6 +242,17 @@ export default function Profile() {
         </Text>
         <DirectionalChevron direction="forward" size={14} color={t.fgFaint} />
       </Pressable>
+      <Pressable
+        onPress={vm.openTerms}
+        hitSlop={12}
+        accessibilityRole="link"
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6 }}
+      >
+        <Text style={{ fontSize: 12, color: t.fgMuted, textDecorationLine: 'underline' }}>
+          {tr('profile.termsOfUse')}
+        </Text>
+        <DirectionalChevron direction="forward" size={14} color={t.fgFaint} />
+      </Pressable>
       <View style={{ alignItems: 'center', gap: 2 }}>
         <Text style={{ fontSize: 11, color: t.fgFaint }}>{tr('profile.broughtToYouBy')}</Text>
         {/* Brand name — deliberately untranslated proper noun, kept out of i18n. */}

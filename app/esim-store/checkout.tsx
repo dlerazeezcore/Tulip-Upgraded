@@ -159,6 +159,12 @@ export default function Checkout() {
       <Text style={{ fontSize: 11, color: t.fgFaint, textAlign: 'center' }}>
         {vm.method === 'fib' ? tr('checkout.fibHint') : tr('checkout.loyaltyHint')}
       </Text>
+      <Text style={{ fontSize: 11, color: t.fgFaint, textAlign: 'center' }}>
+        {tr('checkout.nonRefundable')}{' '}
+        <Text onPress={vm.openTerms} accessibilityRole="link" style={{ color: t.primary, textDecorationLine: 'underline' }}>
+          {tr('checkout.termsLink')}
+        </Text>
+      </Text>
     </>
   );
 

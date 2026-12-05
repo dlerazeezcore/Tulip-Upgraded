@@ -12,3 +12,7 @@ export const SUPPORT_WHATSAPP_URL = 'https://wa.me/9647507201111';
 
 // Public privacy-policy page, linked from the profile footer.
 export const PRIVACY_URL = 'https://tulipbookings.com/privacy-policy.html';
+
+// Public terms of use (eSIM purchases are non-refundable), linked from the
+// profile footer and the checkout.
+export const TERMS_URL = 'https://tulipbookings.com/terms.html';

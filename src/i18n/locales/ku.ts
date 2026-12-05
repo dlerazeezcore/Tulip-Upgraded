@@ -248,6 +248,7 @@ export default {
     couldNotSave: 'نەتوانرا گۆڕانکارییەکان پاشەکەوت بکرێن',
     couldNotDelete: 'نەتوانرا هەژمارەکە بسڕدرێتەوە',
     privacyPolicy: 'سیاسەتی تایبەتمەندێتی',
+    termsOfUse: 'مەرجەکانی بەکارهێنان',
     broughtToYouBy: 'پێشکەشکراوە لەلایەن',
   },
   esimStore: {
@@ -300,6 +301,8 @@ export default {
     fibHint: 'پارەدان لە ئەپی FIB پشتڕاست دەکەیتەوە، پاشان eSIM ـەکەت دەردەچێت.',
     loyaltyHint: 'eSIM ـەکەت دەستبەجێ دوای پارەدان دەردەچێت.',
     chargedInIqd: 'بە دیناری عێراقی وەردەگیرێت',
+    nonRefundable: 'کڕینی eSIM کۆتاییە و پارەکەی ناگەڕێتەوە.',
+    termsLink: 'مەرجەکانی بەکارهێنان',
     noPackage: 'ئێستا ناتوانرێت ئەم پلانە بکڕدرێت. تکایە پلانی وڵاتێک هەڵبژێرە.',
     unsupportedTitle: 'ئەم ئامێرە پشتگیری eSIM ناکات',
     unsupportedBody:
