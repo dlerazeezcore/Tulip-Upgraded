@@ -75,7 +75,6 @@ function EsimList({ vm }: { vm: ReturnType<typeof useManageService> }) {
   const t = useTheme();
   const { t: tr } = useTranslation();
   const esims = vm.esims;
-  const refreshing = vm.refreshing;
   const loaded = vm.loaded;
 
   if (!loaded) {

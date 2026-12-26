@@ -247,11 +247,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   deleteAccount: async () => {
-    try {
-      await authApi.deleteAccount();
-    } finally {
-      get().signOut();
-    }
+    // Sign out only once the server confirms. Signing out on a failure told
+    // people their account was gone while it still existed.
+    await authApi.deleteAccount();
+    get().signOut();
   },
 
   signOut: () => {

@@ -4,9 +4,6 @@ export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_BASE_URL ?? 'https://backend.tulipbookings.com'
 ).replace(/\/+$/, '');
 
-// Deep link scheme (matches app.json "scheme"); used for payment redirects.
-export const APP_SCHEME = 'tulip';
-
 // Customer support WhatsApp deep link (opens a chat with the support number).
 export const SUPPORT_WHATSAPP_URL = 'https://wa.me/9647507201111';
 

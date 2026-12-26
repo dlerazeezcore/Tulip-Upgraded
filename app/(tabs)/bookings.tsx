@@ -29,6 +29,7 @@ export default function Bookings() {
               <View key={tile.id} style={{ width: isWide ? '50%' : '100%', padding: isWide ? t.gridGutterHalf : 0 }}>
                 <PressableScale
                   onPress={() => vm.openManage(tile.id)}
+                  disabled={!tile.live}
                   scaleTo={0.98}
                   style={{
                     flexDirection: 'row',
@@ -49,7 +50,7 @@ export default function Bookings() {
                     <Text style={{ fontFamily: t.font.display, fontWeight: '700', fontSize: 16, color: t.fg }}>{tile.title}</Text>
                     <Text style={{ fontSize: 12, color: t.fgMuted, marginTop: 2 }}>{tile.sub}</Text>
                   </View>
-                  <DirectionalChevron direction="forward" size={18} color={t.fgFaint} />
+                  {tile.live && <DirectionalChevron direction="forward" size={18} color={t.fgFaint} />}
                 </PressableScale>
               </View>
             ))}

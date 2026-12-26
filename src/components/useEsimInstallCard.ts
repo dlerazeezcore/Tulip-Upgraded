@@ -1,7 +1,7 @@
 // Wiring for <EsimInstallCard /> — computes everything the install UI needs
 // CLIENT-SIDE from the activation data the API returned, so we don't depend
 // on the backend filling appleInstallUrl / qrCodeUrl.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { confirmAction, notify } from '@/lib/dialog';

@@ -68,7 +68,7 @@ export function CountryPhoneField({
           autoFocus={autoFocus}
           placeholder="750 123 4567"
           placeholderTextColor={t.fgFaint}
-          style={{ flex: 1, paddingHorizontal: 14, paddingVertical: 14, fontSize: 15, color: t.fg, fontFamily: t.font.bodyMedium }}
+          style={{ flex: 1, minWidth: 0, writingDirection: 'ltr', paddingHorizontal: 14, paddingVertical: 14, fontSize: 15, color: t.fg, fontFamily: t.font.bodyMedium }}
         />
       </View>
 

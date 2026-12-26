@@ -13,6 +13,8 @@ export type BookingTileVM = {
   tint: string;
   title: string;
   sub: string;
+  /** Only live services open a list; the rest say "coming soon". */
+  live: boolean;
 };
 
 export function useBookings() {
@@ -30,6 +32,7 @@ export function useBookings() {
       const isEsim = svc.id === 'esim';
       return {
         id: svc.id,
+        live: isEsim,
         Icon: svc.Icon,
         color: svc.color,
         tint: svc.tint,
@@ -54,6 +57,5 @@ export function useBookings() {
     openManage: (id: string) => {
       if (id === 'esim') router.push('/manage/esim');
     },
-    isManageable: (id: string) => id === 'esim',
   };
 }

@@ -52,15 +52,6 @@ export type OtpVerifyResult = {
   verificationExpiresInSeconds: number;
 };
 
-export type ExchangeSettings = {
-  enableIQD: boolean;
-  exchangeRate: string; // units of IQD per 1 USD
-  markupPercent: string; // percent added on top of the converted price
-  source: string;
-  updatedAt?: string | null;
-  cacheStatus?: string;
-};
-
 export type IncludedCountry = { code: string; name: string };
 
 export type ProviderPackage = {

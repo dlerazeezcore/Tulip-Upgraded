@@ -36,12 +36,16 @@ export function useOrderDetail() {
 
   // Pre-shaped view-model (THIN UI): the screen renders these verbatim.
   const title = item?.countryName ? tr('orders.countryEsim', { country: item.countryName }) : tr('orders.esimOrder');
-  const statusLabel = order ? String(order.status).toLowerCase() : '';
+  const statusLabel = order
+    ? tr(`status.${String(order.status).toLowerCase()}`, { defaultValue: String(order.status) })
+    : '';
   const rows: [string, string][] = order
     ? [
         [tr('orders.rowOrderNumber'), order.orderNumber],
         [tr('orders.rowDate'), formatDateTime(order.bookedAt || order.createdAt)],
-        [tr('orders.rowPaymentMethod'), order.paymentMethod || '—'],
+        [tr('orders.rowPaymentMethod'), order.paymentMethod
+          ? tr(`checkout.method.${order.paymentMethod}`, { defaultValue: order.paymentMethod })
+          : '—'],
         [tr('orders.rowDestination'), item?.countryName || '—'],
         [tr('orders.rowPlan'), item?.packageName || item?.packageCode || '—'],
         [tr('orders.rowQuantity'), String(item?.quantity ?? 1)],

@@ -1,5 +1,5 @@
 // FIB payment wiring: create a payment, open the FIB app link, poll for status.
-import { apiFetch } from '@/lib/api';
+import { ApiError, apiFetch, isTransportError } from '@/lib/api';
 import type { FibPayment } from './types';
 
 function normalize(res: any): FibPayment {
@@ -14,6 +14,10 @@ function normalize(res: any): FibPayment {
   };
 }
 
+/** FIB rejects a description over 50 characters, and long country or region
+ *  names reach it. */
+const FIB_DESCRIPTION_MAX = 50;
+
 export async function createFibPayment(input: {
   amount: number | string; // IQD amount
   currency?: string;
@@ -25,7 +29,7 @@ export async function createFibPayment(input: {
     body: {
       amount: input.amount,
       currency: input.currency ?? 'IQD',
-      description: input.description,
+      description: input.description && Array.from(input.description).slice(0, FIB_DESCRIPTION_MAX).join(''),
       metadata: input.metadata ?? {},
     },
   });
@@ -41,6 +45,13 @@ export async function getFibPaymentStatus(paymentId: string, refresh = true): Pr
 }
 
 const TERMINAL = new Set(['paid', 'failed', 'canceled', 'cancelled', 'expired', 'refunded']);
+
+/** A dropped connection, a busy server or a rate limit says nothing about the
+ *  payment, so the poll keeps going. Any other refusal will not change. */
+function isTemporaryPollError(err: unknown): boolean {
+  if (isTransportError(err)) return true;
+  return err instanceof ApiError && (err.status >= 500 || err.status === 429);
+}
 
 /** Wait `ms`, or until `subscribe` fires — whichever comes first.
  *  The subscription is always torn down, including on the timeout path. */
@@ -83,7 +94,6 @@ export async function pollFibPayment(
     /** Ceiling the interval backs off to. Keeps a long wait cheap. */
     maxIntervalMs?: number;
     timeoutMs?: number;
-    onTick?: (p: FibPayment) => void;
     isCancelled?: () => boolean;
     wakeOn?: (wake: () => void) => () => void;
   } = {},
@@ -95,9 +105,12 @@ export async function pollFibPayment(
   let interval = baseInterval;
   while (Date.now() < deadline) {
     if (opts.isCancelled?.()) return last ?? { paymentId, status: 'pending' };
-    last = await getFibPaymentStatus(paymentId, true);
-    opts.onTick?.(last);
-    if (TERMINAL.has(last.status.toLowerCase())) return last;
+    try {
+      last = await getFibPaymentStatus(paymentId, true);
+      if (TERMINAL.has(last.status.toLowerCase())) return last;
+    } catch (err) {
+      if (!isTemporaryPollError(err)) throw err;
+    }
     await sleepUntil(interval, opts.wakeOn);
     // Tight at first (the customer is deciding right now), then ease off so a
     // wait that runs to FIB's full expiry window does not mean hundreds of
@@ -106,10 +119,6 @@ export async function pollFibPayment(
     interval = Math.min(maxInterval, Math.round(interval * 1.5));
   }
   return last ?? { paymentId, status: 'pending' };
-}
-
-export function isPaid(p: FibPayment): boolean {
-  return p.status.toLowerCase() === 'paid';
 }
 
 export type FibOutcome = 'paid' | 'cancelled' | 'failed' | 'expired' | 'timeout';
@@ -124,20 +133,4 @@ export function fibOutcome(p: FibPayment): FibOutcome {
   if (s === 'failed' || s === 'refunded') return 'failed';
   if (s === 'expired') return 'expired';
   return 'timeout';
-}
-
-/** User-facing copy for a non-paid FIB outcome. */
-export function fibOutcomeMessage(outcome: FibOutcome): string {
-  switch (outcome) {
-    case 'cancelled':
-      return 'Payment was cancelled in the FIB app. Tap Pay to try again.';
-    case 'failed':
-      return 'FIB declined the payment. Check your FIB balance and tap Pay to try again.';
-    case 'expired':
-      return 'The payment request expired before it was approved. Tap Pay to start a new one.';
-    case 'timeout':
-      return "We couldn't confirm your payment in time. If you approved it in the FIB app, it'll appear shortly — pull down to refresh on the next screen. Otherwise tap Pay to try again.";
-    case 'paid':
-      return '';
-  }
 }

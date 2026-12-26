@@ -7,7 +7,7 @@
 //     every older app build until it updates), then sends the push to all users.
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'expo-router';
-import { confirmAction, notify } from '@/lib/dialog';
+import { confirmAction } from '@/lib/dialog';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/state/authStore';
 import {

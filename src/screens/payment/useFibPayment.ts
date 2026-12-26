@@ -89,27 +89,39 @@ function normalizeQrUri(qr: string | null | undefined): string | null {
   return `data:image/png;base64,${s}`;
 }
 
+/** One poll of one payment. Each loop owns its cancellation, so stopping an old
+ *  payment's loop can never stop — or be undone by — a newer payment's. */
+type PollLoop = { paymentId: string; cancelled: boolean; wake?: () => void };
+
 export function useFibPayment() {
   const { t: tr } = useTranslation();
   const [payment, setPayment] = useState<FibPayment | null>(null);
   const [visible, setVisible] = useState(false);
   const [status, setStatus] = useState<FibSheetStatus>('waiting');
-  const cancelledRef = useRef(false);
   const onPaidRef = useRef<null | ((p: FibPayment) => void | Promise<void>)>(null);
   const lastArgsRef = useRef<FibCreateArgs | null>(null);
   // The confirmed payment, kept so a post-payment booking failure can be retried
   // WITHOUT creating (and charging) a second FIB payment.
   const paidPaymentRef = useRef<FibPayment | null>(null);
-  // Single-flight guard: exactly one poll loop at a time, so the
+  // Single-flight guard: exactly one live poll loop at a time, so the
   // restart-on-foreground below can be fired freely without stacking loops.
-  const pollingRef = useRef(false);
+  const loopRef = useRef<PollLoop | null>(null);
   // The charge has been handled (order placed, or booking failed after a
   // confirmed charge). Guarantees onPaid runs at most once even if a restarted
   // loop and the original one both observe PAID.
   const settledRef = useRef(false);
 
+  /** Stop the current loop now, cutting short whatever wait it is in. */
+  const stopPolling = useCallback(() => {
+    const loop = loopRef.current;
+    if (!loop) return;
+    loopRef.current = null;
+    loop.cancelled = true;
+    loop.wake?.();
+  }, []);
+
   // Stop any in-flight poll if the screen unmounts mid-payment.
-  useEffect(() => () => { cancelledRef.current = true; }, []);
+  useEffect(() => stopPolling, [stopPolling]);
 
   // Live countdown to the payment's expiry (when FIB exposes one). Ticks every
   // second only while the sheet is visibly waiting; the interval is cleared on
@@ -128,23 +140,16 @@ export function useFibPayment() {
     return () => clearInterval(timer);
   }, [visible, status, expiresAt]);
 
-  // Paying takes the user out to the FIB app, so the poll below spends the
-  // decisive seconds backgrounded — where the OS throttles or suspends its
-  // timer. Re-check the moment they come back rather than waiting out an
-  // interval that may have stretched from 3s to 10s or stopped entirely.
-  const wakeOnForeground = useCallback((wake: () => void) => {
-    const sub = AppState.addEventListener('change', (next) => {
-      if (next === 'active') wake();
-    });
-    return () => sub.remove();
-  }, []);
-
   const runPoll = useCallback(async (p: FibPayment) => {
-    // One loop at a time. The foreground restart below can fire on every
-    // AppState change, so this is what keeps it idempotent.
-    if (pollingRef.current || settledRef.current) return;
-    pollingRef.current = true;
-    cancelledRef.current = false;
+    // One loop per payment. The foreground restart below can fire on every
+    // AppState change, so this is what keeps it idempotent. A loop still
+    // watching an OLDER payment is replaced, never waited for.
+    if (settledRef.current || loopRef.current?.paymentId === p.paymentId) return;
+    stopPolling();
+    const loop: PollLoop = { paymentId: p.paymentId, cancelled: false };
+    loopRef.current = loop;
+    // The order belongs to the payment it was started with.
+    const onPaid = onPaidRef.current;
     setStatus('waiting');
     let final: FibPayment;
     try {
@@ -154,13 +159,27 @@ export function useFibPayment() {
         // timing out on a customer who is about to pay produced a scary
         // "we couldn't confirm your payment" on a charge that then succeeded.
         timeoutMs: pollWindowMsFor(p),
-        isCancelled: () => cancelledRef.current,
-        wakeOn: wakeOnForeground,
+        isCancelled: () => loop.cancelled,
+        // Paying takes the user out to the FIB app, so this loop spends the
+        // decisive seconds backgrounded — where the OS throttles or suspends
+        // its timer. Re-check the moment they come back rather than waiting out
+        // an interval that may have stretched from 3s to 10s or stopped.
+        wakeOn: (wake) => {
+          loop.wake = wake;
+          const sub = AppState.addEventListener('change', (next) => {
+            if (next === 'active') wake();
+          });
+          return () => sub.remove();
+        },
       });
+    } catch {
+      // The server refused to answer for this payment. The customer may well
+      // have paid, so say "not confirmed yet" and offer a re-check.
+      final = { paymentId: p.paymentId, status: 'pending' };
     } finally {
-      // Released even on throw, so a failed poll can be restarted rather than
+      // Released on every path, so a finished poll can be restarted rather than
       // wedging the sheet on "waiting" with nothing able to run again.
-      pollingRef.current = false;
+      if (loopRef.current === loop) loopRef.current = null;
     }
     const oc = fibOutcome(final);
     // Always honor a confirmed payment — even if the sheet was just closed —
@@ -174,14 +193,13 @@ export function useFibPayment() {
       // the pay-in-FIB spinner through all of it reads as "nothing happened"
       // on a charge that has already gone through.
       setStatus('confirming');
-      const cb = onPaidRef.current;
-      if (cb) {
+      if (onPaid) {
         // The charge is confirmed. If booking now fails we must NOT report a
         // generic failure (which reads as "payment failed") — surface a distinct
         // state so the user knows the money went through and can retry the
         // booking (or contact support) without paying twice.
         try {
-          await cb(final);
+          await onPaid(final);
         } catch {
           setStatus('bookingFailed');
           return;
@@ -196,9 +214,9 @@ export function useFibPayment() {
     // land exactly here: the loop was dead, no status was set, and the sheet
     // span forever (2026-08-27). The foreground effect below restarts it; this
     // early return only skips the status write.
-    if (cancelledRef.current) return;
+    if (loop.cancelled) return;
     setStatus(oc);
-  }, [wakeOnForeground]);
+  }, [stopPolling]);
 
   // THE fix for "paid in FIB, came back, sheet never went away".
   //
@@ -210,17 +228,15 @@ export function useFibPayment() {
   // gone through.
   //
   // So do not depend on the loop surviving. Whenever the app comes back and the
-  // sheet is still waiting, start a fresh one. pollingRef makes that a no-op
+  // sheet is still waiting, start a fresh one. loopRef makes that a no-op
   // when the original loop is in fact alive, and settledRef keeps onPaid
   // exactly-once across both.
   useEffect(() => {
     if (!visible || !RECOVERABLE_STATUSES.has(status) || !payment) return;
     const sub = AppState.addEventListener('change', (next) => {
-      if (next !== 'active') return;
       // Coming back from the FIB app is not a cancellation — whatever killed
       // the previous loop, the user is here and the payment is still open.
-      cancelledRef.current = false;
-      void runPoll(payment);
+      if (next === 'active') void runPoll(payment);
     });
     return () => sub.remove();
   }, [visible, status, payment, runPoll]);
@@ -229,16 +245,13 @@ export function useFibPayment() {
    *  and never creates another one (unlike retry, which mints a new checkout).
    *  Insurance for the case where even the foreground restart misses. */
   const checkNow = useCallback(() => {
-    if (!payment) return;
-    cancelledRef.current = false;
-    void runPoll(payment);
+    if (payment) void runPoll(payment);
   }, [payment, runPoll]);
 
   const start = useCallback(
     async (args: FibCreateArgs, opts: { onPaid: (p: FibPayment) => void | Promise<void> }) => {
       lastArgsRef.current = args;
       onPaidRef.current = opts.onPaid;
-      cancelledRef.current = false;
       settledRef.current = false;
       const p = await createFibPayment(args);
       setPayment(p);
@@ -279,9 +292,9 @@ export function useFibPayment() {
   }, [runPoll, status]);
 
   const close = useCallback(() => {
-    cancelledRef.current = true;
+    stopPolling();
     setVisible(false);
-  }, []);
+  }, [stopPolling]);
 
   const payByPhone = useCallback(() => {
     const url = payment?.redirectUrl;

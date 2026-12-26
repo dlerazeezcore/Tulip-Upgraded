@@ -98,22 +98,6 @@ function secondsUntil(at: number | null): number {
   return Math.max(0, Math.ceil((at - Date.now()) / 1000));
 }
 
-export type OtpChallengeViewModel = {
-  code: string;
-  setCode: (v: string) => void;
-  /** True once a code has been requested and we have somewhere to type it. */
-  hasChallenge: boolean;
-  /** Seconds until Resend is allowed; 0 means allowed now. */
-  resendIn: number;
-  /** Seconds until the delivered code stops working; 0 means unknown/expired. */
-  expiresIn: number;
-  /** The send may or may not have gone out — tell the user to check WhatsApp. */
-  maybeSent: boolean;
-  /** Enough digits typed to bother calling verify. */
-  codeComplete: boolean;
-  clearMaybeSent: () => void;
-};
-
 export function useOtpChallenge() {
   const [code, setCode] = useState('');
   const [challenge, setChallenge] = useState<string | null>(null);

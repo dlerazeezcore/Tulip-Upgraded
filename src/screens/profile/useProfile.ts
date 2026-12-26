@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Linking, Platform, useWindowDimensions } from 'react-native';
+import { Linking, Platform, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { confirmAction, notify } from '@/lib/dialog';

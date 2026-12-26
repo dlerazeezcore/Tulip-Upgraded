@@ -16,15 +16,6 @@ export function formatIqd(iqd: number): string {
 }
 
 /**
- * eSIM prices are always shown in IQD (B2C): provider USD × backend rate × (1+markup%),
- * rounded to the nearest 250. Independent of the currency picker.
- */
-export function useIqdMoney() {
-  const iqdPerUsd = useCurrencyStore((s) => s.iqdPerUsd);
-  return useCallback((usd: number) => formatIqd(usdToIqd(usd, iqdPerUsd)), [iqdPerUsd]);
-}
-
-/**
  * Raw IQD integer (no formatting) for amounts sent to the backend / payment.
  * Pass `saleIqdOverride` (the backend-computed catalog price, with per-country /
  * per-bundle rules applied) to charge exactly the displayed price; otherwise it

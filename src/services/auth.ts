@@ -20,14 +20,6 @@ export function loginWithPassword(input: PasswordLoginInput): Promise<AuthSessio
   });
 }
 
-export function adminLogin(input: { phone?: string; email?: string; password: string }): Promise<AuthSession> {
-  return apiFetch<AuthSession>('/api/v1/auth/admin/login', {
-    method: 'POST',
-    auth: false,
-    body: { phone: input.phone, email: input.email, password: input.password },
-  });
-}
-
 export type SignupInput = {
   phone: string;
   /** WhatsApp-OTP proof from verifyOtp — signup requires a verified phone. */

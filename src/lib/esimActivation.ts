@@ -74,11 +74,6 @@ export function isActivationSupported(): boolean {
   return Platform.OS === 'ios' || Platform.OS === 'android';
 }
 
-/** @deprecated use isActivationSupported() — kept for compat with old call sites */
-export function isAppleUniversalSupported(): boolean {
-  return isActivationSupported();
-}
-
 // The Tulip petal mark (same artwork as src/components/TulipLogo.tsx), inlined
 // as an SVG data URI so the shared/downloaded PNG can carry the centered logo
 // without bundling a binary asset.

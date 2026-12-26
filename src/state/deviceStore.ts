@@ -68,8 +68,3 @@ export const useDeviceStore = create<DeviceState>((set, get) => ({
     set({ esimSupport: verdict.state, esimVerdict: verdict, esimSignals: signals });
   },
 }));
-
-/** True only when the OS told us this device has NO eSIM hardware. */
-export function isEsimDefinitelyUnsupported(state: EsimSupportState): boolean {
-  return state === 'unsupported';
-}

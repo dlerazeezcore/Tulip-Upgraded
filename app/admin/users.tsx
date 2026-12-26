@@ -78,7 +78,7 @@ export default function AdminUsers() {
                 </View>
                 <View style={{ alignItems: 'flex-end', gap: 4 }}>
                   <Text style={{ fontSize: 11, color: u.isBlocked ? t.danger : u.status === 'active' ? t.success : t.fgMuted, fontWeight: '700' }}>
-                    {u.isBlocked ? tr('admin.users.blockedBadge') : u.status}
+                    {u.isBlocked ? tr('admin.users.blockedBadge') : tr(`status.${u.status}`, { defaultValue: u.status })}
                   </Text>
                   <View
                     style={{

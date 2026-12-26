@@ -48,7 +48,7 @@ export function useOrders() {
         countryCode: it?.countryCode ?? null,
         title: it?.countryName ? tr('orders.countryEsim', { country: it.countryName }) : tr('orders.esimOrder'),
         packageName: it?.packageName ?? null,
-        dateLabel: `${formatShortDay(orderDate(o))}${o.paymentMethod ? ` · ${o.paymentMethod}` : ''}`,
+        dateLabel: `${formatShortDay(orderDate(o))}${o.paymentMethod ? ` · ${tr(`checkout.method.${o.paymentMethod}`, { defaultValue: o.paymentMethod })}` : ''}`,
         totalLabel: formatIqd(o.totalMinor ?? 0),
         completed: ['BOOKED', 'ACTIVE', 'COMPLETED', 'GOT_RESOURCE'].includes(String(o.status).toUpperCase()),
         statusLabel: tr(`status.${String(o.status).toLowerCase()}`, { defaultValue: String(o.status) }),

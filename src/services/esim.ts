@@ -3,7 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiFetch, unwrap } from '@/lib/api';
 import type {
   EsimProfile,
-  ExchangeSettings,
   FeaturedLocation,
   ManagedOrderResult,
   OrderSummary,
@@ -83,11 +82,6 @@ export async function getRegions(): Promise<ProviderRegion[]> {
   }
   out.sort((a, b) => a.name.localeCompare(b.name));
   return out;
-}
-
-export async function getExchangeSettings(): Promise<ExchangeSettings> {
-  const res = await apiFetch(`${BASE}/exchange-rates/current`, { method: 'GET', auth: false });
-  return unwrap<ExchangeSettings>(res);
 }
 
 export async function getFeaturedLocations(serviceType = 'esim'): Promise<FeaturedLocation[]> {

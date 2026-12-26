@@ -87,7 +87,6 @@ export function useEsimDetail() {
   // card. Instead of asking them to "pull to refresh", we poll silently
   // every 5s for up to 3 min, and they see "Preparing your eSIM…" until
   // the activation code lands.
-  const [preparingTick, setPreparingTick] = useState(0); // forces re-render
   useEffect(() => {
     // Only poll when: profile loaded, install would be shown, and we don't
     // have activation data yet.
@@ -111,7 +110,6 @@ export function useEsimDetail() {
       } catch {
         // ignore — keep polling
       }
-      setPreparingTick((n) => n + 1);
       if (!cancelled && attempts < MAX_ATTEMPTS) {
         timer = setTimeout(tick, 5000);
       }
